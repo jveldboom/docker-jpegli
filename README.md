@@ -19,7 +19,7 @@ The input can be PNG, APNG, GIF, JPEG, PPM, PNM, PFM, PAM or PGX.
 docker run --rm -v "$(pwd):/data" ghcr.io/jveldboom/docker-jpegli:latest \
   ./samples/bees.png ./samples/bees-out.jpg
 
-# smaller file, similar quality to Guetzli --quality 85
+# smaller file, about the same measured quality as Guetzli --quality 85
 docker run --rm -v "$(pwd):/data" ghcr.io/jveldboom/docker-jpegli:latest \
   ./samples/bees.png ./samples/bees-out-d2.2.jpg --distance 2.2
 ```
@@ -48,7 +48,9 @@ docker run --rm -v "$(pwd):/data" ghcr.io/jveldboom/docker-jpegli:latest \
 See all options with `--help`, and add `-v` or `-v -v` for advanced ones.
 
 ### Coming from Guetzli
-jpegli's `--quality` numbers don't mean the same as Guetzli's. Guetzli's `--quality 85` targets a Butteraugli distance of 1.9, while jpegli's `--quality 85` targets 1.45, a higher quality and larger file. To match Guetzli, use `--distance` instead:
+jpegli's `--quality` numbers don't mean the same as Guetzli's. Guetzli's `--quality 85` targets a Butteraugli distance of 1.9, while jpegli's `--quality 85` targets 1.45, a higher quality and larger file. To match Guetzli, use `--distance` instead.
+
+This table gives the distance each Guetzli quality setting *aims for*:
 
 | Guetzli `--quality` | jpegli `--distance` |
 | --- | --- |
@@ -57,7 +59,12 @@ jpegli's `--quality` numbers don't mean the same as Guetzli's. Guetzli's `--qual
 | 90 | 1.47 |
 | 95 | 0.97 |
 
-On the [Guetzli image's](https://github.com/jveldboom/docker-google-guetzli) samples, scored with SSIMULACRA 2, jpegli matched Guetzli q85's quality with files 11–14% smaller, in about 0.35 s per image instead of about a minute.
+In practice Guetzli lands a little below its target, probably because it uses an older version of Butteraugli than jpegli. On the [Guetzli image's](https://github.com/jveldboom/docker-google-guetzli) samples, scored with SSIMULACRA 2, Guetzli's `--quality 85` output measured about the same as jpegli's `--distance 2.2`:
+
+- `--distance 1.9` gives slightly *better* quality than Guetzli q85, at about the same file size.
+- `--distance 2.2` gives about the *same* quality as Guetzli q85, with files 11–14% smaller.
+
+Either way, jpegli takes about 0.35 s per image instead of about a minute.
 
 ### Decoding
 The image also includes `djpegli`:
