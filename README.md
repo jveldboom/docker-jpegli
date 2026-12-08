@@ -26,9 +26,9 @@ docker run --rm -v "$(pwd):/data" ghcr.io/jveldboom/docker-jpegli:latest \
 
 Original | Default | `--distance 2.2`
 :------------: | :-------------: | :-------------:
-![Original](./samples/bees.png)<br>177 KB | ![Default](./samples/bees-out.jpg)<br>27 KB | ![Distance 2.2](./samples/bees-out-d2.2.jpg)<br>17 KB
-![Original](./samples/rose.jpg)<br>219 KB | ![Default](./samples/rose-out.jpg)<br>166 KB | ![Distance 2.2](./samples/rose-out-d2.2.jpg)<br>92 KB
-![Original](./samples/self-portrait.jpg)<br>1,340 KB | ![Default](./samples/self-portrait-out.jpg)<br>1,236 KB | ![Distance 2.2](./samples/self-portrait-out-d2.2.jpg)<br>729 KB
+<img src="./samples/bees.png" alt="Original" width="250"><br>177 KB | <img src="./samples/bees-out.jpg" alt="Default" width="250"><br>27 KB | <img src="./samples/bees-out-d2.2.jpg" alt="Distance 2.2" width="250"><br>17 KB
+<img src="./samples/rose.jpg" alt="Original" width="250"><br>219 KB | <img src="./samples/rose-out.jpg" alt="Default" width="250"><br>166 KB | <img src="./samples/rose-out-d2.2.jpg" alt="Distance 2.2" width="250"><br>92 KB
+<img src="./samples/self-portrait.jpg" alt="Original" width="250"><br>1,340 KB | <img src="./samples/self-portrait-out.jpg" alt="Default" width="250"><br>1,236 KB | <img src="./samples/self-portrait-out-d2.2.jpg" alt="Distance 2.2" width="250"><br>729 KB
 
 Each image took about a third of a second to encode. Recompressing a file that's already a JPEG (rose, self-portrait) saves less than encoding from a lossless source like PNG (bees).
 
