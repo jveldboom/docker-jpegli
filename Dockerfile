@@ -38,6 +38,12 @@ RUN cmake -S /src -B /build -G Ninja \
     && cmake --build /build --target cjpegli djpegli \
     && strip /build/tools/cjpegli /build/tools/djpegli
 
+# collect license notices for jpegli and the code statically linked into it
+RUN mkdir -p /licenses/jpegli /licenses/highway /licenses/libjpeg-turbo \
+    && cp /src/LICENSE /src/PATENTS /licenses/jpegli/ \
+    && cp /src/third_party/highway/LICENSE /licenses/highway/ \
+    && cp /src/third_party/libjpeg-turbo/LICENSE.md /src/third_party/libjpeg-turbo/README.ijg /licenses/libjpeg-turbo/
+
 
 FROM alpine:3.23
 
@@ -54,6 +60,7 @@ RUN apk --no-cache add \
     libstdc++
 
 COPY --from=builder /build/tools/cjpegli /build/tools/djpegli /usr/local/bin/
+COPY --from=builder /licenses/ /usr/share/licenses/
 
 WORKDIR /data
 

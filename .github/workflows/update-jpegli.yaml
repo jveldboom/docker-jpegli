@@ -16,7 +16,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Bump pinned commit
         id: bump
@@ -37,23 +37,28 @@ jobs:
             echo "changed=true"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Open pull request
+      - name: Open or update pull request
         if: steps.bump.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           CURRENT: ${{ steps.bump.outputs.current }}
           LATEST: ${{ steps.bump.outputs.latest }}
         run: |
-          branch="update-jpegli-$LATEST"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
-            echo "PR branch $branch already exists"
-            exit 0
-          fi
+          # One long-lived branch: each run replaces it with a fresh bump from main,
+          # so a closed or stale update PR never blocks a later one.
+          branch="update-jpegli"
+          title="fix: update jpegli to $LATEST"
+          body="Updates the pinned [jpegli](https://github.com/google/jpegli) commit: [\`$CURRENT...$LATEST\`](https://github.com/google/jpegli/compare/$CURRENT...$LATEST)"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git commit -am "fix: update jpegli to $LATEST"
-          git push origin "$branch"
-          gh pr create \
-            --title "fix: update jpegli to $LATEST" \
-            --body "Updates the pinned [jpegli](https://github.com/google/jpegli) commit: [\`$CURRENT...$LATEST\`](https://github.com/google/jpegli/compare/$CURRENT...$LATEST)"
+          git checkout -B "$branch"
+          git commit -am "$title"
+          git push --force origin "$branch"
+
+          pr=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body "$body"
+          else
+            gh pr create --head "$branch" --title "$title" --body "$body"
+          fi

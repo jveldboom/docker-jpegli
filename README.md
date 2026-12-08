@@ -101,3 +101,6 @@ docker run --rm -v "$(pwd):/data" docker-jpegli \
 
 docker image ls docker-jpegli
 ```
+
+## License
+This repository is [MIT licensed](./LICENSE). The image contains jpegli (BSD-3-Clause) and code from Highway and libjpeg-turbo; their license notices are included in the image under `/usr/share/licenses/`.
