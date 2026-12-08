@@ -1,4 +1,4 @@
-FROM alpine:3.23 AS builder
+FROM alpine:3.25 AS builder
 
 RUN apk --no-cache add \
     cmake \
@@ -45,7 +45,7 @@ RUN mkdir -p /licenses/jpegli /licenses/highway /licenses/libjpeg-turbo \
     && cp /src/third_party/libjpeg-turbo/LICENSE.md /src/third_party/libjpeg-turbo/README.ijg /licenses/libjpeg-turbo/
 
 
-FROM alpine:3.23
+FROM alpine:3.25
 
 LABEL org.opencontainers.image.source=https://github.com/jveldboom/docker-jpegli
 LABEL org.opencontainers.image.description="Google jpegli (cjpegli, djpegli) in Docker"
