@@ -1,0 +1,59 @@
+---
+# jpegli has no tagged releases, so Dependabot can't track it.
+# Check upstream weekly and open a PR when the pinned commit is behind.
+name: update-jpegli
+
+on:
+  schedule:
+    - cron: "0 12 * * 1" # Mondays 12:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Bump pinned commit
+        id: bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(grep -oE 'JPEGLI_COMMIT="[0-9a-f]{40}"' Dockerfile | cut -d'"' -f2)
+          latest=$(gh api repos/google/jpegli/commits/main --jq .sha)
+          echo "current=$current latest=$latest"
+          if [ "$current" = "$latest" ]; then
+            echo "Already up to date"
+            exit 0
+          fi
+          sed -i "s/$current/$latest/" Dockerfile
+          {
+            echo "current=${current:0:7}"
+            echo "latest=${latest:0:7}"
+            echo "changed=true"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT: ${{ steps.bump.outputs.current }}
+          LATEST: ${{ steps.bump.outputs.latest }}
+        run: |
+          branch="update-jpegli-$LATEST"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "PR branch $branch already exists"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -am "fix: update jpegli to $LATEST"
+          git push origin "$branch"
+          gh pr create \
+            --title "fix: update jpegli to $LATEST" \
+            --body "Updates the pinned [jpegli](https://github.com/google/jpegli) commit: [\`$CURRENT...$LATEST\`](https://github.com/google/jpegli/compare/$CURRENT...$LATEST)"

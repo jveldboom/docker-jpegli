@@ -1,0 +1,69 @@
+---
+name: release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      # only release when the image or how it's built changes
+      - Dockerfile
+      - .github/workflows/release.yaml
+  workflow_dispatch: # allow manual releases from the Actions tab or `gh workflow run release`
+
+# run releases one at a time so overlapping runs can't pick the same version
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    # workflow_dispatch ignores push.branches, so guard manual runs to main as well
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Get next version
+        uses: jveldboom/action-conventional-versioning@v1
+        id: version
+
+      - name: Get pinned jpegli commit
+        id: jpegli
+        run: echo "short=$(grep -oE 'JPEGLI_COMMIT="[0-9a-f]{40}"' Dockerfile | cut -d'"' -f2 | cut -c1-7)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to the container registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ steps.version.outputs.version }}
+            ghcr.io/${{ github.repository }}:jpegli-${{ steps.jpegli.outputs.short }}
+            ghcr.io/${{ github.repository }}:latest
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.version }}" \
+            --generate-notes \
+            --target "${{ github.sha }}"
