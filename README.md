@@ -13,6 +13,25 @@ docker run --rm -v "$(pwd):/data" ghcr.io/jveldboom/docker-jpegli:latest \
 
 The input can be PNG, APNG, GIF, JPEG, PPM, PNM, PFM, PAM or PGX.
 
+## Examples
+```sh
+# default: visually lossless (distance 1.0)
+docker run --rm -v "$(pwd):/data" ghcr.io/jveldboom/docker-jpegli:latest \
+  ./samples/bees.png ./samples/bees-out.jpg
+
+# smaller file, similar quality to Guetzli --quality 85
+docker run --rm -v "$(pwd):/data" ghcr.io/jveldboom/docker-jpegli:latest \
+  ./samples/bees.png ./samples/bees-out-d2.2.jpg --distance 2.2
+```
+
+Original | Default | `--distance 2.2`
+:------------: | :-------------: | :-------------:
+![Original](./samples/bees.png)<br>177 KB | ![Default](./samples/bees-out.jpg)<br>27 KB | ![Distance 2.2](./samples/bees-out-d2.2.jpg)<br>17 KB
+![Original](./samples/rose.jpg)<br>219 KB | ![Default](./samples/rose-out.jpg)<br>166 KB | ![Distance 2.2](./samples/rose-out-d2.2.jpg)<br>92 KB
+![Original](./samples/self-portrait.jpg)<br>1,340 KB | ![Default](./samples/self-portrait-out.jpg)<br>1,236 KB | ![Distance 2.2](./samples/self-portrait-out-d2.2.jpg)<br>729 KB
+
+Each image took about a third of a second to encode. Recompressing a file that's already a JPEG (rose, self-portrait) saves less than encoding from a lossless source like PNG (bees).
+
 ### Choosing quality
 By default jpegli targets a [Butteraugli](https://github.com/google/butteraugli) distance of `1.0`, meaning visually lossless. Use either `--distance` or `--quality`, not both:
 
